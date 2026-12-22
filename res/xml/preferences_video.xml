@@ -597,6 +597,10 @@
             android:summary="@string/scraper_language_summary"
             android:title="@string/scraper_language_title"
             app:iconSpaceReserved="false"/>
+        <PreferenceScreen
+            android:key="scraper_release_studios_category"
+            android:title="@string/scraper_release_studios_title"
+            app:iconSpaceReserved="false"/>
         <CheckBoxPreference
             android:defaultValue="true"
             android:title="@string/enable_auto_scrap"

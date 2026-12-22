@@ -38,6 +38,9 @@ import android.os.Environment;
 import android.os.Handler;
 import android.os.Looper;
 import android.provider.MediaStore;
+import android.text.InputType;
+import android.view.inputmethod.EditorInfo;
+import android.widget.EditText;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AlertDialog;
@@ -84,6 +87,7 @@ import com.archos.medialib.MediaFactory;
 import com.archos.mediaprovider.video.VideoProvider;
 import com.archos.mediascraper.AllCollectionScrapeService;
 import com.archos.mediascraper.AutoScrapeService;
+import com.archos.mediascraper.preprocess.ReleaseStudioCleaner;
 import com.archos.mediaprovider.video.LoaderUtils;
 
 import java.io.File;
@@ -262,6 +266,7 @@ public class VideoPreferencesCommon implements OnSharedPreferenceChangeListener 
     private static final String KEY_RESCAN_STORAGE = "rescan_storage" ;
     private static final String KEY_DISPLAY_ALL_FILE = "preference_display_all_files" ;
     public static final String KEY_SCRAPER_CATEGORY = "scraper_category";
+    public static final String KEY_SCRAPER_STUDIOS_CATEGORY = "scraper_release_studios_category";
 
     private SharedPreferences mSharedPreferences = null;
     private String mRootKey = null;
@@ -592,6 +597,10 @@ public class VideoPreferencesCommon implements OnSharedPreferenceChangeListener 
         return mPreferencesFragment.getString(resId);
     }
 
+    private String getString(int resId, Object... formatArgs) {
+        return mPreferencesFragment.getString(resId, formatArgs);
+    }
+
     private boolean isVisible() {
         return mPreferencesFragment.isVisible();
     }
@@ -879,6 +888,8 @@ public class VideoPreferencesCommon implements OnSharedPreferenceChangeListener 
             setupNetSharePreferences();
         } else if (KEY_SCRAPER_CATEGORY.equals(rootKey)) {
             setupScraperPreferences();
+        } else if (KEY_SCRAPER_STUDIOS_CATEGORY.equals(rootKey)) {
+            setupReleaseStudiosPreferences();
         } else if (KEY_STORAGE_CATEGORY.equals(rootKey)) {
             setupStoragePreferences();
         } else if (KEY_TORRENT_CATEGORY.equals(rootKey)) {
@@ -1521,6 +1532,144 @@ public class VideoPreferencesCommon implements OnSharedPreferenceChangeListener 
         }
     }
 
+    private void updateStudiosCategorySummary() {
+        Preference studiosCategory = findPreference(KEY_SCRAPER_STUDIOS_CATEGORY);
+        if (studiosCategory != null) {
+            ReleaseStudioCleaner.loadFromPreferences(mSharedPreferences);
+            studiosCategory.setSummary(getString(
+                    R.string.scraper_release_studios_summary,
+                    ReleaseStudioCleaner.getActiveStudios().size()));
+        }
+    }
+
+    private void setupReleaseStudiosPreferences() {
+        ReleaseStudioCleaner.loadFromPreferences(mSharedPreferences);
+        rebuildReleaseStudiosScreen();
+    }
+
+    private void rebuildReleaseStudiosScreen() {
+        PreferenceScreen screen = getPreferenceScreen();
+        if (screen == null) return;
+        Context context = getActivity();
+        if (context == null) return;
+        screen.removeAll();
+
+        Preference addPreference = new Preference(context);
+        addPreference.setKey("scraper_studio_add_action");
+        addPreference.setTitle(R.string.scraper_studio_add_title);
+        addPreference.setSummary(R.string.scraper_studio_add_summary);
+        addPreference.setIconSpaceReserved(false);
+        addPreference.setOnPreferenceClickListener(preference -> {
+            showAddStudioDialog(context);
+            return true;
+        });
+        screen.addPreference(addPreference);
+
+        Preference resetPreference = new Preference(context);
+        resetPreference.setKey("scraper_studio_reset_action");
+        resetPreference.setTitle(R.string.scraper_studio_reset_title);
+        resetPreference.setSummary(getString(
+                R.string.scraper_studio_reset_summary,
+                ReleaseStudioCleaner.getDefaultStudios().size()));
+        resetPreference.setIconSpaceReserved(false);
+        resetPreference.setOnPreferenceClickListener(preference -> {
+            showResetStudiosDialog(context);
+            return true;
+        });
+        screen.addPreference(resetPreference);
+
+        List<String> activeStudios = ReleaseStudioCleaner.getActiveStudios();
+        PreferenceCategory listCategory = new PreferenceCategory(context);
+        listCategory.setTitle(getString(R.string.scraper_studio_list_category, activeStudios.size()));
+        listCategory.setIconSpaceReserved(false);
+        screen.addPreference(listCategory);
+
+        for (String studio : activeStudios) {
+            Preference item = new Preference(context);
+            item.setTitle(studio);
+            item.setSummary(ReleaseStudioCleaner.isDefaultStudio(studio)
+                    ? R.string.scraper_studio_item_default
+                    : R.string.scraper_studio_item_custom);
+            item.setIconSpaceReserved(false);
+            item.setOnPreferenceClickListener(preference -> {
+                showDeleteStudioDialog(context, studio);
+                return true;
+            });
+            listCategory.addPreference(item);
+        }
+    }
+
+    private void showAddStudioDialog(Context context) {
+        final EditText input = new EditText(context);
+        input.setSingleLine(true);
+        input.setHint(R.string.scraper_studio_add_hint);
+        input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_WORDS);
+        input.setImeOptions(EditorInfo.IME_ACTION_DONE);
+        int horizontalPadding = (int) (24 * context.getResources().getDisplayMetrics().density);
+        android.widget.FrameLayout container = new android.widget.FrameLayout(context);
+        container.setPadding(horizontalPadding, horizontalPadding / 2, horizontalPadding, 0);
+        container.addView(input);
+
+        AlertDialog dialog = new AlertDialog.Builder(context)
+                .setTitle(R.string.scraper_studio_add_dialog_title)
+                .setView(container)
+                .setPositiveButton(R.string.scraper_studio_add_button, (d, which) ->
+                        handleAddStudio(context, input.getText().toString()))
+                .setNegativeButton(android.R.string.cancel, null)
+                .create();
+
+        input.setOnEditorActionListener((v, actionId, event) -> {
+            if (actionId == EditorInfo.IME_ACTION_DONE) {
+                handleAddStudio(context, input.getText().toString());
+                dialog.dismiss();
+                return true;
+            }
+            return false;
+        });
+
+        dialog.show();
+        input.requestFocus();
+    }
+
+    private void handleAddStudio(Context context, String rawValue) {
+        String trimmed = rawValue == null ? "" : rawValue.trim();
+        if (trimmed.isEmpty()) {
+            return;
+        }
+        if (ReleaseStudioCleaner.addStudio(mSharedPreferences, trimmed)) {
+            Toast.makeText(context, getString(R.string.scraper_studio_added_toast, trimmed), Toast.LENGTH_SHORT).show();
+            rebuildReleaseStudiosScreen();
+        } else {
+            Toast.makeText(context, getString(R.string.scraper_studio_duplicate_toast, trimmed), Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void showDeleteStudioDialog(Context context, String studio) {
+        new AlertDialog.Builder(context)
+                .setTitle(getString(R.string.scraper_studio_delete_title, studio))
+                .setPositiveButton(R.string.scraper_studio_delete_button, (d, which) -> {
+                    if (ReleaseStudioCleaner.removeStudio(mSharedPreferences, studio)) {
+                        Toast.makeText(context, getString(R.string.scraper_studio_removed_toast, studio), Toast.LENGTH_SHORT).show();
+                        rebuildReleaseStudiosScreen();
+                    }
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
+    private void showResetStudiosDialog(Context context) {
+        new AlertDialog.Builder(context)
+                .setTitle(R.string.scraper_studio_reset_title)
+                .setMessage(R.string.scraper_studio_reset_confirm)
+                .setPositiveButton(android.R.string.ok, (d, which) -> {
+                    ReleaseStudioCleaner.resetToDefaults(mSharedPreferences);
+                    Toast.makeText(context, R.string.scraper_studio_reset_toast, Toast.LENGTH_SHORT).show();
+                    rebuildReleaseStudiosScreen();
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
     private void setupScraperPreferences() {
         TMDbLanguageListEntries.clear();
         TMDbLanguageListEntryValues.clear();
@@ -1533,6 +1682,8 @@ public class VideoPreferencesCommon implements OnSharedPreferenceChangeListener 
                     mSharedPreferences.getString(KEY_SCRAPER_FAV_LANG, Locale.getDefault().getLanguage()));
             if (TMDbSystemLanguageIndex >= 0) mTMDbScraperLanguagePreferences.setValueIndex(TMDbSystemLanguageIndex);
         }
+
+        updateStudiosCategorySummary();
 
         mAutoScrapPreference = (CheckBoxPreference) findPreference(AutoScrapeService.KEY_ENABLE_AUTO_SCRAP);
         if (mAutoScrapPreference != null) {
@@ -2186,6 +2337,11 @@ public class VideoPreferencesCommon implements OnSharedPreferenceChangeListener 
         } else if (KEY_SUBTITLES_CATEGORY.equals(mRootKey)) {
             updateOsStatus();
             refreshFontsFolderPickerAvailability();
+        } else if (KEY_SCRAPER_CATEGORY.equals(mRootKey)) {
+            updateStudiosCategorySummary();
+        } else if (KEY_SCRAPER_STUDIOS_CATEGORY.equals(mRootKey)) {
+            ReleaseStudioCleaner.loadFromPreferences(mSharedPreferences);
+            rebuildReleaseStudiosScreen();
         }
     }
 

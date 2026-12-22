@@ -79,6 +79,7 @@ import com.archos.mediaprovider.video.NetworkAutoRefresh;
 import com.archos.mediaprovider.video.VideoStoreImportReceiver;
 import com.archos.mediascraper.MediaScraper;
 import com.archos.mediascraper.ScraperImage;
+import com.archos.mediascraper.preprocess.ReleaseStudioCleaner;
 import com.jakewharton.threetenabp.AndroidThreeTen;
 import com.squareup.picasso.Picasso;
 
@@ -124,6 +125,7 @@ public class CustomApplication extends Application implements DefaultLifecycleOb
     private static Logger log = null;
 
     private static CustomApplication sInstance;
+    private SharedPreferences.OnSharedPreferenceChangeListener mStudiosPrefsListener;
 
     private NetworkState networkState = null;
     private static boolean isNetworkStateRegistered = false;
@@ -918,6 +920,16 @@ public class CustomApplication extends Application implements DefaultLifecycleOb
 
         // init application context to make it available to all static methods
         mContext = getApplicationContext();
+        // load active release/dubbing studios (with one-time migration from legacy key) and keep them in sync
+        SharedPreferences defaultPrefs = PreferenceManager.getDefaultSharedPreferences(mContext);
+        ReleaseStudioCleaner.loadFromPreferences(defaultPrefs);
+        mStudiosPrefsListener = (prefs, key) -> {
+            if (ReleaseStudioCleaner.PREF_STUDIOS_LIST.equals(key)
+                    || ReleaseStudioCleaner.PREF_CUSTOM_STUDIOS.equals(key)) {
+                ReleaseStudioCleaner.loadFromPreferences(prefs);
+            }
+        };
+        defaultPrefs.registerOnSharedPreferenceChangeListener(mStudiosPrefsListener);
         // restore persisted private mode state so it survives process restarts for all UIs
         PrivateMode.init(mContext);
         // must be done after context is available

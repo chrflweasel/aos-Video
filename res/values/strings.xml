@@ -1148,4 +1148,25 @@
     <!-- Android TV Watch Next -->
     <string name="preferences_enable_watch_next_title">Continue Watching on home screen</string>
     <string name="preferences_enable_watch_next_summary">Show partially watched videos and next episodes in the Android TV / Google TV Continue Watching row</string>
+
+    <!-- Fork: release/dubbing studios filter -->
+    <string name="scraper_release_studios_title">Dubbing studios filter</string>
+    <string name="scraper_release_studios_summary">Manage studio names stripped from titles before scraping (%1$d active)</string>
+    <string name="scraper_studio_add_title">+ Add studio</string>
+    <string name="scraper_studio_add_summary">Add one studio name to strip from filenames</string>
+    <string name="scraper_studio_add_dialog_title">Add dubbing studio</string>
+    <string name="scraper_studio_add_hint">e.g. ColdFilm or Red Head Sound</string>
+    <string name="scraper_studio_add_button">Add</string>
+    <string name="scraper_studio_reset_title">Reset to factory list</string>
+    <string name="scraper_studio_reset_summary">Restore all %1$d built-in studios</string>
+    <string name="scraper_studio_reset_confirm">Reset the studio list to built-in defaults? Custom entries will be removed.</string>
+    <string name="scraper_studio_list_category">Active studios (%1$d)</string>
+    <string name="scraper_studio_item_custom">Added by you · click to remove</string>
+    <string name="scraper_studio_item_default">Built-in · click to remove</string>
+    <string name="scraper_studio_delete_title">Remove \"%1$s\"?</string>
+    <string name="scraper_studio_delete_button">Remove</string>
+    <string name="scraper_studio_added_toast">Added: %1$s</string>
+    <string name="scraper_studio_duplicate_toast">Already in list: %1$s</string>
+    <string name="scraper_studio_removed_toast">Removed: %1$s</string>
+    <string name="scraper_studio_reset_toast">Factory studio list restored</string>
 </resources>

@@ -221,6 +221,12 @@ public class MainActivityLeanback extends LeanbackActivity {
 
 
     @Override
+    public void onResume() {
+        super.onResume();
+        AutoScrapeService.resumeIfDirty(this);
+    }
+
+    @Override
     protected void onDestroy(){
         log.warn("onDestroy: MainActivityLeanback instance destroyed: {}", this.hashCode());
         // Unregister theme change listener

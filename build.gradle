@@ -57,6 +57,7 @@ allprojects {
     gradle.projectsEvaluated {
         tasks.withType(JavaCompile).tap {
             configureEach {
+                options.encoding = 'UTF-8'
                 options.compilerArgs << "-Xlint:unchecked" << "-Xlint:deprecation" << "-Xmaxwarns" << "10000"
             }
         }
@@ -151,7 +152,7 @@ android {
         }
     }
     defaultConfig {
-        applicationId = "org.courville.nova"
+        applicationId = "org.courville.nova.fork"
         generatedDensities = []
         minSdkVersion 23
         targetSdkVersion 36
@@ -199,7 +200,7 @@ android {
         }
         resValue "string", "tv_search_authority", applicationId + ".leanback.search.VideoSearchProvider"
         resValue "string", "VERSION_NAME", versionName
-        resValue "string", "APP_INFO", "Nova v" + versionName + " (" + applicationId + ")"
+        resValue "string", "APP_INFO", "Nova Fork v" + versionName + " (" + applicationId + ")"
     }
     bundle {
         language {

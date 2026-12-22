@@ -1038,4 +1038,25 @@
     <!-- Android TV Watch Next -->
     <string name="preferences_enable_watch_next_title">Продолжить просмотр на главном экране</string>
     <string name="preferences_enable_watch_next_summary">В строке «Продолжить просмотр» на Android TV / Google TV отображаются частично просмотренные видео и следующие серии</string>
+
+    <!-- Fork: release/dubbing studios filter -->
+    <string name="scraper_release_studios_title">Студии озвучки</string>
+    <string name="scraper_release_studios_summary">Управление списком студий, вырезаемых перед поиском (%1$d в списке)</string>
+    <string name="scraper_studio_add_title">+ Добавить студию</string>
+    <string name="scraper_studio_add_summary">Добавить одно название студии</string>
+    <string name="scraper_studio_add_dialog_title">Добавить студию озвучки</string>
+    <string name="scraper_studio_add_hint">Например: Колдфильм или Red Head Sound</string>
+    <string name="scraper_studio_add_button">Добавить</string>
+    <string name="scraper_studio_reset_title">Сбросить к заводскому списку</string>
+    <string name="scraper_studio_reset_summary">Восстановить все %1$d заводских студий</string>
+    <string name="scraper_studio_reset_confirm">Сбросить список студий к заводскому? Добавленные вручную названия будут удалены.</string>
+    <string name="scraper_studio_list_category">Активные студии (%1$d)</string>
+    <string name="scraper_studio_item_custom">Добавлено вами · нажмите, чтобы удалить</string>
+    <string name="scraper_studio_item_default">Заводской список · нажмите, чтобы удалить</string>
+    <string name="scraper_studio_delete_title">Удалить «%1$s»?</string>
+    <string name="scraper_studio_delete_button">Удалить</string>
+    <string name="scraper_studio_added_toast">Добавлено: %1$s</string>
+    <string name="scraper_studio_duplicate_toast">Уже есть в списке: %1$s</string>
+    <string name="scraper_studio_removed_toast">Удалено: %1$s</string>
+    <string name="scraper_studio_reset_toast">Заводской список студий восстановлен</string>
 </resources>
